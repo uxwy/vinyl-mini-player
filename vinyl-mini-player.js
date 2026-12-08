@@ -1,7 +1,7 @@
 (function vinylMiniPlayer() {
   "use strict";
 
-  const VERSION = "1.2.0";
+  const VERSION = "1.3.0";
 
   if (window.__vmp && typeof window.__vmp.cleanup === "function") window.__vmp.cleanup();
 
@@ -98,7 +98,7 @@ html,body{margin:0;height:100%}
 .vmp-root.has-lyrics .vmp-credit.on{max-height:.9rem;opacity:.6}
 .vmp-credit a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.25)}
 .vmp-credit a:hover{color:var(--spice-text,#fff)}
-.vmp-root.stack .vmp-lyric{font-size:1.4rem;max-width:100%}
+.vmp-root.stack .vmp-lyric{font-size:1.4rem;align-self:stretch;max-width:100%}
 .vmp-root.stack.has-lyrics .vmp-lyric{max-height:2rem}
 
 .vmp-ctrls{flex:none;display:flex;align-items:center;gap:.4rem;transition:opacity .35s ease}
@@ -196,14 +196,12 @@ html,body{margin:0;height:100%}
 .vmp-root.stack .vmp-btn.vmp-close{position:absolute;top:.6rem;right:.6rem;margin:0}
 .vmp-root.stack.card .vmp-progress{left:2rem;right:2rem;bottom:1rem}
 
-@property --aura-a{syntax:"<color>";inherits:true;initial-value:rgb(44,50,84)}
-@property --aura-b{syntax:"<color>";inherits:true;initial-value:rgb(24,26,42)}
 .vmp-aura{display:none;position:absolute;inset:0;pointer-events:none;opacity:var(--tint,.7);
-  background:radial-gradient(circle at 20% 20%, var(--aura-a) 0%, transparent 50%),
-             radial-gradient(circle at 80% 80%, var(--aura-b) 0%, transparent 50%),
+  background:radial-gradient(circle at 20% 20%, var(--aura-a,rgb(44,50,84)) 0%, transparent 50%),
+             radial-gradient(circle at 80% 80%, var(--aura-b,rgb(24,26,42)) 0%, transparent 50%),
              radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08) 0%, transparent 70%);
   animation:vmp-breathe 10s ease-in-out infinite alternate;
-  transition:--aura-a 1.4s ease,--aura-b 1.4s ease,opacity .4s ease}
+  transition:opacity .4s ease}
 @keyframes vmp-breathe{from{transform:scale(1);opacity:calc(var(--tint,.7) * 0.85)}to{transform:scale(1.08);opacity:calc(var(--tint,.7) * 1.15)}}
 
 .vmp-rim{display:none;position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:0;
@@ -247,6 +245,9 @@ html,body{margin:0;height:100%}
 
 .vmp-bgimg{display:none;position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;pointer-events:none;
   opacity:0;transition:opacity .7s ease}
+.vmp-bgfx{display:none;position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.vmp-root.theme-liquid .vmp-bgfx{display:block;filter:brightness(var(--lq-dim)) saturate(1.25) contrast(1.05)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:ease}
 .vmp-root.theme-liquid .vmp-bgimg{display:block;filter:url(#vmp-f-ripple) brightness(var(--lq-dim)) saturate(1.25) contrast(1.05)}
 .vmp-root.theme-liquid.no-ripple .vmp-bgimg{filter:brightness(var(--lq-dim)) saturate(1.25) contrast(1.05)}
 .vmp-root.theme-liquid{
@@ -280,9 +281,9 @@ html,body{margin:0;height:100%}
 .vmp-root.theme-liquid .vmp-bar-fill{background:var(--lq-text)}
 .vmp-root.theme-liquid .vmp-queue{border:none;border-radius:2.2rem;background:rgba(6,7,10,.55);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .vmp-root.theme-liquid .vmp-qlist:not(.sorting) .vmp-qrow{transition:transform .4s cubic-bezier(.34,1.56,.64,1),background-color .2s ease}
-.vmp-root.theme-liquid .vmp-qlist:not(.sorting) .vmp-qrow:hover{background:rgba(255,255,255,.06);transform:scale(1.025)}
+.vmp-root.theme-liquid .vmp-qlist:not(.sorting) .vmp-qrow:hover{background:rgba(255,255,255,.06)}
 .vmp-root.theme-liquid .vmp-credit a{border-bottom-color:rgba(255,255,255,.2)}
-.vmp-root.is-perf .vmp-bgimg{display:none!important}
+.vmp-root.is-perf .vmp-bgimg,.vmp-root.is-perf .vmp-bgfx{display:none!important}
 .vmp-root.is-perf.theme-liquid{background:#0e0e12}
 
 .vmp-lyric.rtl{direction:rtl}
@@ -347,8 +348,6 @@ html,body{margin:0;height:100%}
   mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
 
 .vmp-bgwrap{position:absolute;inset:0;pointer-events:none}
-@keyframes vmp-drift{from{transform:translate3d(-4%,-3%,0) scale(1.08) rotate(-1deg)}to{transform:translate3d(4%,3%,0) scale(1.2) rotate(1deg)}}
-.vmp-root.theme-liquid.bg-motion .vmp-bgwrap{animation:vmp-drift 28s cubic-bezier(0.37,0,0.63,1) infinite alternate;will-change:transform}
 
 .vmp-root.is-perf .vmp-vinyl{animation:none;box-shadow:none}
 .vmp-root.is-perf .vmp-grooves,.vmp-root.is-perf .vmp-shine{display:none}
@@ -362,7 +361,7 @@ html,body{margin:0;height:100%}
     <feDisplacementMap id="vmp-d-ripple" in="SourceGraphic" in2="n" scale="60" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 </defs></svg>
-<div class="vmp-bgwrap"><img class="vmp-bgimg" alt=""></div>
+<div class="vmp-bgwrap"><canvas class="vmp-bgfx"></canvas><img class="vmp-bgimg" alt=""></div>
 <div class="vmp-aura"></div>
 <div class="vmp-rim"></div>
 <div class="vmp-bar">
@@ -405,10 +404,10 @@ html,body{margin:0;height:100%}
     let sort = null, suppressClick = false;
     let curStack = false;
     let lastPlaying = null, spinAnim = null, spinRate = 0, spinTarget = 0, spinRaf = 0, spinLast = 0;
-    let auraToken = 0, auraKey = "", tickWin = null;
+    let auraToken = 0, auraKey = "", tickWin = null, auraNow = null, auraRaf = 0, bg = null;
     let metaHover = false, lyr = null, lyrIdx = -1, lyrToken = 0, lyricTimer = null, marqueeAnims = [];
     let lyrAnim = null, lyrSwapping = false, lyrPending = "";
-    let lyrRtl = false, lyrBW = 0, lyrTW = 0, lyrMeasKey = "", lyrStackAnim = null, lyrStyleSeen = null;
+    let lyrRtl = false, lyrStackAnim = null, lyrStyleSeen = null;
     const lyrEls = new Map();
     let swapping = false, swapId = 0, pendingTrack = null, titleAnim = null, marqT = 0, lockSize = null, guardUntil = 0, lockTimer = 0;
     const lyricCache = new Map();
@@ -442,6 +441,222 @@ html,body{margin:0;height:100%}
       st.filter = "";
     }
 
+    const RIPPLE_LOOP_MS = 12000;
+    // Speed runs from 5 (slow songs) to 15 (fast songs). At 10 a loop lasts RIPPLE_LOOP_MS.
+    const SPEED_MIN = 5, SPEED_MAX = 15, SPEED_DEFAULT = 10;
+    const speedForBpm = bpm => (bpm > 0 ? Math.max(SPEED_MIN, Math.min(SPEED_MAX, 5 + (bpm - 70) / 10)) : SPEED_DEFAULT);
+    const tempoCache = new Map();
+    let songBpm = 0, rippleSpeed = SPEED_DEFAULT;
+
+    async function updateTempo() {
+      const uri = Spicetify.Player.data?.item?.uri || "";
+      if (!root || settings.performance || settings.theme !== "liquid" || !settings.bgMotion) return;
+      let bpm = tempoCache.get(uri);
+      if (bpm === undefined) {
+        bpm = 0;
+        if (uri.startsWith("spotify:track:") && typeof Spicetify.getAudioData === "function") {
+          try {
+            const data = await Spicetify.getAudioData(uri);
+            bpm = Number(data?.track?.tempo) || 0;
+          } catch (_) {}
+        }
+        if (bpm) {
+          tempoCache.set(uri, bpm);
+          if (tempoCache.size > 50) tempoCache.delete(tempoCache.keys().next().value);
+        }
+      }
+      if (uri !== (Spicetify.Player.data?.item?.uri || "")) return;
+      songBpm = bpm;
+      rippleSpeed = speedForBpm(bpm);
+    }
+    const BG_FADE_MS = 1100;
+    const VERTEX_SHADER = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+    // The noise is sampled along a circle, so the last frame of a loop flows into the first.
+    const RIPPLE_SHADER = `
+precision highp float;
+uniform sampler2D from,to;
+uniform vec2 box,px,fromSize,toSize;
+uniform float mixing,strength,phase;
+float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){return noise(p)*.67+noise(p*2.+19.19)*.33;}
+vec2 cover(vec2 at,vec2 size){float s=max(box.x/size.x,box.y/size.y);return (at-box*.5)/(size*s)+.5;}
+void main(){
+  vec2 at=vec2(gl_FragCoord.x,px.y-gl_FragCoord.y)/px*box;
+  vec2 n=at*vec2(.012,.02);
+  vec2 d=vec2(fbm(n+.9*vec2(cos(phase),sin(phase))),fbm(n+37.+.9*vec2(sin(phase),cos(phase))))-.5;
+  at+=d*strength;
+  gl_FragColor=mix(texture2D(from,cover(at,fromSize)),texture2D(to,cover(at,toSize)),mixing);
+}`;
+
+    function createBackground() {
+      const w = win, canvas = els.bgfx, still = els.bgimg;
+      let gl = null, uni = null, cur = null, next = null, queued = null;
+      let url = "", token = 0, fadeStart = 0, raf = 0, last = 0, clock = 0, speed = rippleSpeed, flow = 1, dead = false;
+
+      try {
+        gl = canvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true });
+        if (gl) {
+          const program = gl.createProgram();
+          [[gl.VERTEX_SHADER, VERTEX_SHADER], [gl.FRAGMENT_SHADER, RIPPLE_SHADER]].forEach(([type, source]) => {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            gl.attachShader(program, shader);
+          });
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) gl = null;
+          else {
+            gl.useProgram(program);
+            gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+            const at = gl.getAttribLocation(program, "p");
+            gl.enableVertexAttribArray(at);
+            gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+            uni = {};
+            ["from", "to", "box", "px", "fromSize", "toSize", "mixing", "strength", "phase"].forEach(n => { uni[n] = gl.getUniformLocation(program, n); });
+            gl.uniform1i(uni.from, 0);
+            gl.uniform1i(uni.to, 1);
+          }
+        }
+      } catch (_) { gl = null; }
+
+      const visible = () => !!root && settings.theme === "liquid" && !settings.performance;
+      const animated = () => visible() && !!settings.bgMotion && Number(settings.rippleStrength) > 0;
+      // While paused the ripple eases to a stop, and eases back up on play.
+      const moving = () => animated() && (lastPlaying !== false || flow > 0.002);
+
+      const upload = img => {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        return { tex, w: img.naturalWidth || 640, h: img.naturalHeight || 640 };
+      };
+      const drop = t => { if (t) gl.deleteTexture(t.tex); };
+
+      function draw() {
+        if (!gl || !cur || !visible()) return;
+        const bw = canvas.clientWidth, bh = canvas.clientHeight;
+        if (!bw || !bh) return;
+        const ratio = Math.min(w.devicePixelRatio || 1, 960 / Math.max(bw, bh));
+        const cw = Math.max(1, Math.round(bw * ratio)), ch = Math.max(1, Math.round(bh * ratio));
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const to = next || cur;
+        const t = next ? Math.min(1, (w.performance.now() - fadeStart) / BG_FADE_MS) : 0;
+        gl.viewport(0, 0, cw, ch);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, cur.tex);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, to.tex);
+        gl.uniform2f(uni.box, bw, bh);
+        gl.uniform2f(uni.px, cw, ch);
+        gl.uniform2f(uni.fromSize, cur.w, cur.h);
+        gl.uniform2f(uni.toSize, to.w, to.h);
+        gl.uniform1f(uni.mixing, t * t * (3 - 2 * t));
+        gl.uniform1f(uni.strength, Math.max(0, Number(settings.rippleStrength) || 0));
+        gl.uniform1f(uni.phase, (clock / RIPPLE_LOOP_MS) * Math.PI * 2);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      function frame(now) {
+        raf = 0;
+        if (dead) return;
+        const dt = last ? now - last : 0;
+        if (!last || dt >= 15) {
+          last = now;
+          const step = Math.min(dt, 100);
+          speed += (rippleSpeed - speed) * (1 - Math.exp(-step / 700));
+          flow += ((lastPlaying === false ? 0 : 1) - flow) * (1 - Math.exp(-step / 450));
+          if (flow < 0.002 && lastPlaying === false) flow = 0;
+          if (animated()) clock = (clock + step * speed / SPEED_DEFAULT * flow) % RIPPLE_LOOP_MS;
+          if (next && w.performance.now() - fadeStart >= BG_FADE_MS) {
+            drop(cur);
+            cur = next;
+            next = null;
+            if (queued) { next = queued; queued = null; fadeStart = w.performance.now(); }
+          }
+          draw();
+        }
+        run();
+      }
+
+      function run() {
+        if (!raf && !dead && gl && (next || moving())) raf = w.requestAnimationFrame(frame);
+        else if (!raf) last = 0;
+      }
+
+      function show(img) {
+        const tex = upload(img);
+        if (!cur || !visible()) {
+          drop(cur); drop(next); drop(queued);
+          cur = tex; next = queued = null;
+        } else if (next) {
+          drop(queued);
+          queued = tex;
+        } else {
+          next = tex;
+          fadeStart = w.performance.now();
+        }
+        canvas.style.opacity = "1";
+        still.style.opacity = "0";
+        draw();
+        run();
+      }
+
+      // Used when WebGL is unavailable or the cover cannot be read: a still ripple that still crossfades.
+      function showStill(src) {
+        const ghost = still.cloneNode();
+        ghost.onload = null;
+        if (ghost.getAttribute("src") && still.style.opacity === "1") {
+          still.before(ghost);
+          w.setTimeout(() => ghost.remove(), 900);
+        }
+        canvas.style.opacity = "0";
+        still.style.transition = "none";
+        still.style.opacity = "0";
+        void still.offsetWidth;
+        still.style.transition = "";
+        still.onload = () => { still.style.opacity = "1"; };
+        still.src = src;
+      }
+
+      canvas.addEventListener("webglcontextlost", () => { gl = null; if (url) showStill(url); });
+
+      return {
+        set(src) {
+          if (src === url) return;
+          url = src;
+          const mine = ++token;
+          if (!src) {
+            canvas.style.opacity = "0";
+            still.style.opacity = "0";
+            still.removeAttribute("src");
+            return;
+          }
+          if (!gl) { showStill(src); return; }
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            if (dead || mine !== token) return;
+            try { show(img); } catch (_) { showStill(src); }
+          };
+          img.onerror = () => { if (!dead && mine === token) showStill(src); };
+          img.src = src;
+        },
+        refresh() { draw(); run(); },
+        wake() { last = 0; run(); },
+        destroy() {
+          dead = true;
+          if (raf) { try { w.cancelAnimationFrame(raf); } catch (_) {} }
+          raf = 0;
+        }
+      };
+    }
+
     function layout() {
       if (!win || !root) return;
       const w = win.innerWidth || BAR_W;
@@ -468,6 +683,7 @@ html,body{margin:0;height:100%}
       root.classList.toggle("theme-liquid", liquid);
       root.classList.toggle("no-ripple", !(Number(settings.rippleStrength) > 0));
       root.classList.toggle("card", card);
+      if (bg) bg.refresh();
 
       void doc.documentElement.offsetWidth;
       void root.offsetWidth;
@@ -482,18 +698,6 @@ html,body{margin:0;height:100%}
       scheduleTitleMarquee();
     }
 
-    function pop(btn) {
-      const act = btn.dataset.act;
-      if (settings.performance || !els || act === "play" || act === "prev" || act === "next") return;
-      const swell = (node, to, ms) => {
-        if (node && node.animate) node.animate([{ scale: "1" }, { scale: String(to) }, { scale: "1" }],
-          { duration: ms, easing: "cubic-bezier(.25,.8,.25,1)" });
-      };
-      swell(btn, 1.16, 520);
-      swell(els.disc, 1.04, 560);
-      swell(els.bar, 1.01, 480);
-    }
-
     const SPIN = { slow: 8 };
 
     function applySettings() {
@@ -502,7 +706,6 @@ html,body{margin:0;height:100%}
       root.style.setProperty("--blur", (Number(settings.blur) || 0) + "px");
       root.style.setProperty("--tint", (Math.max(0, Math.min(100, Number(settings.tintStrength))) / 100 || 0).toFixed(2));
       root.classList.toggle("autohide", !!settings.autoHide);
-      root.classList.toggle("bg-motion", !!settings.bgMotion);
       root.classList.toggle("lyr-stack", settings.lyricStyle === "stack");
       if (lyrStyleSeen !== settings.lyricStyle) {
         lyrStyleSeen = settings.lyricStyle;
@@ -515,6 +718,7 @@ html,body{margin:0;height:100%}
       auraKey = "";
       updateAura().catch(() => {});
       spinWant(!!lastPlaying);
+      updateTempo().catch(() => {});
       const uri = Spicetify.Player.data?.item?.uri || "";
       if (settings.lyrics && !settings.performance && (!lyr || lyr.uri !== uri) && lyrPending !== uri) loadLyrics(uri);
       else updateLyric();
@@ -917,10 +1121,10 @@ html,body{margin:0;height:100%}
         lyrRtl = isRtl(text);
         box.classList.toggle("rtl", lyrRtl);
         span.style.transition = "none";
-        span.style.setProperty("--p", "0%");
+        span.style.setProperty("--p", "-5%");
         span.style.setProperty("--sx", "0px");
-        box.style.setProperty("--ml", "2px");
-        box.style.setProperty("--mr", "2px");
+        box.style.setProperty("--ml", "0px");
+        box.style.setProperty("--mr", "0px");
         void span.offsetWidth;
         span.style.transition = "";
         if (!text || settings.performance || !box.animate) return;
@@ -1004,7 +1208,6 @@ html,body{margin:0;height:100%}
       if (!show) {
         if (stackMode) resetLyricStack(); else setLyricText("");
         lyrIdx = -1;
-        lyrMeasKey = "";
         return;
       }
 
@@ -1060,15 +1263,18 @@ html,body{margin:0;height:100%}
         const t0 = lines[i].t;
         const t1 = i + 1 < lines.length ? lines[i + 1].t : t0 + 5000;
         const real = Math.max(0, Math.min(1, (pos - t0) / lineSpan(lines[i], Math.max(400, t1 - t0))));
-        els.lyric.style.setProperty("--p", (real * 100).toFixed(1) + "%");
-        const mkey = i + "|" + (win ? win.innerWidth : 0);
-        if (mkey !== lyrMeasKey || !lyrTW) { lyrBW = els.lyricBox.clientWidth; lyrTW = els.lyric.offsetWidth; lyrMeasKey = mkey; }
-        const bw = lyrBW, tw = lyrTW, ov = tw - bw;
-        const sx = ov > 2 ? Math.min(ov, Math.max(0, real * tw - bw * 0.45)) : 0;
+        // The fill edge is soft (5% each side), so run it past both ends to light the whole line.
+        els.lyric.style.setProperty("--p", (real * 110 - 5).toFixed(1) + "%");
+        const bw = els.lyricBox.clientWidth, tw = els.lyric.offsetWidth, ov = tw - bw;
+        // Finish scrolling early so the end of a long line is readable before the next one.
+        const sx = ov > 1 ? Math.min(ov, Math.max(0, Math.min(1, real / 0.85) * tw - bw * 0.45)) : 0;
         const pad = Math.max(2, Math.min(6, bw * 0.04));
+        // Fade an edge only while there is text hidden beyond it.
+        const startFade = sx > 1 ? pad + "px" : "0px";
+        const endFade = ov > 1 && ov - sx > 1 ? pad + "px" : "0px";
         els.lyric.style.setProperty("--sx", (lyrRtl ? sx : -sx).toFixed(1) + "px");
-        els.lyricBox.style.setProperty("--ml", pad + "px");
-        els.lyricBox.style.setProperty("--mr", pad + "px");
+        els.lyricBox.style.setProperty("--ml", lyrRtl ? endFade : startFade);
+        els.lyricBox.style.setProperty("--mr", lyrRtl ? startFade : endFade);
       }
     }
 
@@ -1157,12 +1363,32 @@ html,body{margin:0;height:100%}
       });
     }
 
+    function setAura(a, b) {
+      if (!root || !win) return;
+      const w = win;
+      const paint = (x, y) => {
+        auraNow = [x, y];
+        els.aura.style.setProperty("--aura-a", rgbCss(x));
+        els.aura.style.setProperty("--aura-b", rgbCss(y));
+      };
+      if (auraRaf) w.cancelAnimationFrame(auraRaf);
+      auraRaf = 0;
+      if (!auraNow) { paint(a, b); return; }
+      const [fa, fb] = auraNow;
+      const start = w.performance.now();
+      const blend = (x, y, t) => x.map((v, i) => Math.round(v + (y[i] - v) * t));
+      const step = () => {
+        if (win !== w || !root) return;
+        const k = Math.min(1, (w.performance.now() - start) / 1400);
+        const t = k * k * (3 - 2 * k);
+        paint(blend(fa, a, t), blend(fb, b, t));
+        auraRaf = k < 1 ? w.requestAnimationFrame(step) : 0;
+      };
+      auraRaf = w.requestAnimationFrame(step);
+    }
+
     async function updateAura() {
       if (!root || settings.performance || settings.theme !== "tinted") return;
-      const setAura = (a, b) => {
-        root.style.setProperty("--aura-a", rgbCss(a));
-        root.style.setProperty("--aura-b", rgbCss(b));
-      };
       if (settings.tintMode === "custom") {
         const c = hexToRgb(settings.tintColor) || [106, 124, 255];
         auraKey = "custom:" + settings.tintColor;
@@ -1205,6 +1431,7 @@ html,body{margin:0;height:100%}
       const plabel = playing ? "Pause" : "Play";
       if (els.play.getAttribute("aria-label") !== plabel) els.play.setAttribute("aria-label", plabel);
       lastPlaying = playing;
+      if (bg) bg.wake();
       spinWant(playing);
     }
 
@@ -1282,22 +1509,23 @@ html,body{margin:0;height:100%}
         els.cover.dataset.src = cover;
         els.cover.src = toImg(cover);
         els.cover.style.visibility = cover ? "visible" : "hidden";
-        els.bgimg.style.opacity = "0";
-        if (cover) {
-          els.bgimg.onload = () => { if (els) els.bgimg.style.opacity = "1"; };
-          els.bgimg.src = toImg(cover);
-        } else els.bgimg.removeAttribute("src");
+        if (bg) bg.set(toImg(cover));
       }
     }
 
     function endSwap(id) {
       if (id !== swapId || !swapping) return;
       swapping = false;
-      if (pendingTrack && els) {
-        const p = pendingTrack;
-        pendingTrack = null;
-        applyTrack(p.title, p.artist, p.cover);
-      }
+      if (!pendingTrack || !els) { pendingTrack = null; return; }
+      const p = pendingTrack;
+      pendingTrack = null;
+      if (settings.trackFx && !settings.performance && p.cover && p.cover !== els.cover.dataset.src) transitionTrack(p.title, p.artist, p.cover);
+      else applyTrack(p.title, p.artist, p.cover);
+    }
+
+    // Resolves once the picture can be painted, or after a limit so a slow network cannot stall the player.
+    function whenDecoded(img, limit) {
+      return Promise.race([img.decode().catch(() => {}), sleep(limit)]);
     }
 
     function transitionTrack(title, artist, cover) {
@@ -1307,29 +1535,57 @@ html,body{margin:0;height:100%}
       const dir = skipDir || 1;
       const disc = els.disc;
       const parts = [els.titleBox, els.artistBox];
-      titleMarqueeStop();
-      const outs = [disc.animate(
-        [{ transform: "perspective(700px) rotateY(0deg)", opacity: 1 }, { transform: `perspective(700px) rotateY(${dir * 88}deg)`, opacity: 0.85 }],
-        { duration: 220, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" })];
-      parts.forEach((n, k) => outs.push(n.animate(
-        [{ transform: "translateX(0)", opacity: 1, filter: "blur(0)" }, { transform: `translateX(${-dir * 1.4}rem)`, opacity: 0, filter: "blur(.4rem)" }],
-        { duration: 200, delay: k * 40, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" })));
-      let swapped = false;
-      const swap = () => {
-        if (swapped || id !== swapId || !els) return;
-        swapped = true;
-        applyTrack(title, artist, cover);
-        outs.forEach(a => { try { a.cancel(); } catch (_) {} });
-        disc.animate(
-          [{ transform: `perspective(700px) rotateY(${-dir * 88}deg)`, opacity: 0.85 }, { transform: "perspective(700px) rotateY(0deg)", opacity: 1 }],
-          { duration: 520, easing: "cubic-bezier(.22,1.25,.36,1)" });
-        parts.forEach((n, k) => n.animate(
-          [{ transform: `translateX(${dir * 1.4}rem)`, opacity: 0, filter: "blur(.4rem)" }, { transform: "translateX(0)", opacity: 1, filter: "blur(0)" }],
-          { duration: 560, delay: 60 + k * 70, easing: "cubic-bezier(.34,1.35,.64,1)", fill: "backwards" }));
-        win.setTimeout(() => endSwap(id), 700);
+      const flipOut = () => {
+        if (id !== swapId || !els) return;
+        titleMarqueeStop();
+        const outs = [disc.animate(
+          [{ transform: "perspective(700px) rotateY(0deg)" }, { transform: `perspective(700px) rotateY(${dir * 90}deg)` }],
+          { duration: 300, easing: "cubic-bezier(.12,0,.39,0)", fill: "forwards" })];
+        parts.forEach((n, k) => outs.push(n.animate(
+          [{ transform: "translateX(0)", opacity: 1, filter: "blur(0)" }, { transform: `translateX(${-dir * 1.4}rem)`, opacity: 0, filter: "blur(.4rem)" }],
+          { duration: 200, delay: k * 40, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" })));
+        let swapped = false;
+        const flipIn = () => {
+          if (id !== swapId || !els) return;
+          outs.forEach(a => { try { a.cancel(); } catch (_) {} });
+          disc.animate(
+            [{ transform: `perspective(700px) rotateY(${-dir * 90}deg)` }, { transform: "perspective(700px) rotateY(0deg)" }],
+            { duration: 300, easing: "cubic-bezier(.61,1,.88,1)" }).onfinish = () => { disc.style.willChange = ""; };
+          parts.forEach((n, k) => n.animate(
+            [{ transform: `translateX(${dir * 1.4}rem)`, opacity: 0, filter: "blur(.4rem)" }, { transform: "translateX(0)", opacity: 1, filter: "blur(0)" }],
+            { duration: 560, delay: 60 + k * 70, easing: "cubic-bezier(.34,1.35,.64,1)", fill: "backwards" }));
+          win.setTimeout(() => endSwap(id), 700);
+        };
+        const swap = () => {
+          if (swapped || id !== swapId || !els) return;
+          swapped = true;
+          const ready = next.complete && next.naturalWidth > 0;
+          if (ready) {
+            // Put the loaded picture itself on the disc, so there is nothing to wait for mid-flip.
+            next.dataset.src = cover;
+            els.cover.replaceWith(next);
+            els.cover = next;
+          }
+          applyTrack(title, artist, cover);
+          // Otherwise stay edge-on briefly, so the old artwork does not turn back into view.
+          if (ready) flipIn();
+          else whenDecoded(els.cover, 400).then(flipIn);
+        };
+        outs[0].onfinish = swap;
+        win.setTimeout(swap, 600);
       };
-      outs[0].onfinish = swap;
-      win.setTimeout(swap, 600);
+      const next = doc.createElement("img");
+      next.className = "vmp-cover";
+      next.alt = "";
+      next.src = toImg(cover);
+      whenDecoded(next, 2500).then(() => {
+        if (id !== swapId || !els) return;
+        // Start the background work first so it does not land in the middle of the flip.
+        if (bg) bg.set(toImg(cover));
+        updateAura().catch(() => {});
+        disc.style.willChange = "transform";
+        win.requestAnimationFrame(() => win.requestAnimationFrame(flipOut));
+      });
     }
 
     function renderTrack() {
@@ -1347,7 +1603,7 @@ html,body{margin:0;height:100%}
       else if (fx) transitionTrack(title, artist, cover);
       else applyTrack(title, artist, cover);
       if (changed && !fx && !swapping) { fadeIn(els.meta, skipDir); fadeIn(els.disc, skipDir); }
-      if (key !== lastKey) { updateAura().catch(() => {}); loadLyrics(item.uri || ""); }
+      if (key !== lastKey) { if (!swapping) updateAura().catch(() => {}); loadLyrics(item.uri || ""); updateTempo().catch(() => {}); }
       lastKey = key;
 
       let heart = false;
@@ -1381,6 +1637,7 @@ html,body{margin:0;height:100%}
         root.classList.toggle("is-playing");
         lastPlaying = root.classList.contains("is-playing");
         spinWant(lastPlaying);
+        if (bg) bg.wake();
         P.togglePlay();
         return;
       } else if (name === "queue") { setQueueOpen(!qOpen); return; }
@@ -1408,7 +1665,6 @@ html,body{margin:0;height:100%}
       pendingTrack = null;
       lyrStyleSeen = null;
       lyrRtl = false;
-      lyrMeasKey = "";
       lyricTimer = null;
       metaHover = false;
       marqueeAnims = [];
@@ -1427,6 +1683,10 @@ html,body{margin:0;height:100%}
       lastPlaying = null;
       auraToken++;
       auraKey = "";
+      auraNow = null;
+      auraRaf = 0;
+      if (bg) bg.destroy();
+      bg = null;
       clearTimeout(toastTimer);
       win = doc = root = els = null;
       qOpen = false;
@@ -1511,6 +1771,7 @@ html,body{margin:0;height:100%}
         qlist: $(".vmp-qlist"),
         toast: $(".vmp-toast"),
         bgimg: $(".vmp-bgimg"),
+        bgfx: $(".vmp-bgfx"),
         dispRipple: $("#vmp-d-ripple"),
         lyrStack: $(".vmp-lyrics-stack"),
         qshuffle: $(".vmp-qshuffle")
@@ -1529,7 +1790,7 @@ html,body{margin:0;height:100%}
       root.addEventListener("click", e => {
         if (suppressClick) { suppressClick = false; return; }
         const btn = e.target.closest("button[data-act]");
-        if (btn) { if (btn.dataset.act !== "close") pop(btn); act(btn.dataset.act); return; }
+        if (btn) { act(btn.dataset.act); return; }
 
         const row = e.target.closest(".vmp-qrow");
         if (!row) return;
@@ -1563,7 +1824,7 @@ html,body{margin:0;height:100%}
         const dy = Math.max(q.firstTop - q.top0, Math.min(q.firstTop + (q.n - 1) * q.stride - q.top0, raw));
         const to = Math.max(0, Math.min(q.n - 1, Math.round((q.top0 + dy - q.firstTop) / q.stride)));
         q.to = to;
-        q.row.style.transform = `translateY(${dy}px) scale(1.02)`;
+        q.row.style.transform = `translateY(${dy}px)`;
         for (let j = 0; j < q.n; j++) {
           if (j === q.from) continue;
           let shift = 0;
@@ -1701,6 +1962,7 @@ html,body{margin:0;height:100%}
         }, 500);
       });
       lockTimer = setTimeout(() => { if (win === target && !qOpen) lockSize = { w: target.innerWidth, h: target.innerHeight }; }, 900);
+      bg = createBackground();
       spinInit();
       applySettings();
       render();
@@ -1798,9 +2060,9 @@ html,body{margin:0;height:100%}
       { key: "theme", label: "Theme", type: "seg", options: [["classic", "Classic"], ["tinted", "TintedGlass"], ["minimal", "Minimal"], ["liquid", "Liquid"]],
         help: "Classic follows your Spotify theme. TintedGlass is frosted glass. Minimal is flat, dark and quiet. Liquid shows the cover art as a rippled background." },
       { key: "rippleStrength", label: "Background ripple", type: "range", min: 0, max: 120, step: 5, unit: "", needs: "liquid",
-        help: "How strongly the Liquid background is warped like water. 0 shows the picture clean. The vinyl is never affected." },
+        help: "How strongly the Liquid background is warped like water. Recommended: 5 to 15. 0 shows the picture clean. The vinyl is never affected." },
       { key: "bgMotion", label: "Animated background", type: "toggle", needs: "liquid",
-        help: "Lets the Liquid background drift slowly. The ripple stays. Performance mode turns it off." },
+        help: "Makes the Liquid ripple flow in a continuous loop, faster for faster songs. Off keeps the ripple still. Performance mode turns it off." },
       { key: "tint", label: "Tint color", type: "tint", needs: "tinted",
         help: "Auto follows the album's colors. Custom lets you pick your own tint." },
       { key: "tintStrength", label: "Tint strength", type: "range", min: 0, max: 100, step: 5, unit: "%", needs: "tinted",
@@ -1871,10 +2133,18 @@ html,body{margin:0;height:100%}
     cleanups.push(() => settingsStyle.remove());
 
     function setSetting(key, value, persist = true) {
+      const themeChanged = key === "theme" && settings.theme !== value;
       settings[key] = value;
       if (persist) saveSettings();
-      applySettings();
-      if (els) render();
+      const apply = () => {
+        applySettings();
+        if (els) render();
+      };
+      if (themeChanged && root && !settings.performance && typeof doc.startViewTransition === "function") {
+        const transition = doc.startViewTransition(apply);
+        transition.ready.catch(() => {});
+        transition.finished.catch(() => {});
+      } else apply();
     }
 
     function buildSettingsPanel() {
@@ -2036,13 +2306,13 @@ html,body{margin:0;height:100%}
       tune: o => {
         if (o && o.rippleScale != null) {
           settings.rippleStrength = Number(o.rippleScale) || 0;
-          if (root) { root.classList.toggle("no-ripple", !(settings.rippleStrength > 0)); applyRipple(); }
+          if (root) { root.classList.toggle("no-ripple", !(settings.rippleStrength > 0)); applyRipple(); if (bg) bg.refresh(); }
         }
         return settings.rippleStrength;
       },
       liquid: () => {
         if (!root) return "the player is closed";
-        return { version: VERSION, classes: root.className, ripple: settings.rippleStrength, filterScale: els.dispRipple.getAttribute("scale") };
+        return { version: VERSION, classes: root.className, ripple: settings.rippleStrength, filterScale: els.dispRipple.getAttribute("scale"), bpm: songBpm || "unavailable", speed: rippleSpeed };
       },
       state: () => ({
         isPlaying: (() => { try { return Spicetify.Player.isPlaying(); } catch (e) { return String(e); } })(),
