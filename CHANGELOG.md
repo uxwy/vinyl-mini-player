@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.0 - 2026-12-08
+
+### New
+
+- **BPM-based ripple speed:** The animated Liquid ripple moves faster for faster songs and slower for slower ones, when Spotify provides the BPM.
+- **Recommended ripple strength:** 5 to 15, now noted in the *Background ripple* help text and the README.
+### Changed
+
+- **Animated background:** The Liquid ripple now flows in a seamless loop, replacing the slow drift and zoom.
+- The Background ripple now pauses when playback is paused and resumes when the song starts playing again.
+- The card flip is smoother, without the bounce.
+- Removed the zoom when clicking buttons, hovering a Liquid queue row or dragging a queue row.
+- Changing the theme while the player is open now crossfades to the new one.
+- The Liquid and TintedGlass backgrounds fade from one track to the next.
+
+### Fixed
+
+- The Default lyric style no longer fades or cuts off the end of a line.
+- The card flip now waits for the new artwork, so the cover changes in step with the animation.
+
 ## 1.2.0 - 2026-11-20
 
 ### New
