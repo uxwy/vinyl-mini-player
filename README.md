@@ -14,6 +14,7 @@ A Spicetify extension that replaces Spotify's Mini Player with its own always-on
 - Right-to-left lyrics such as Arabic fill from right to left.
 - Lyrics are hidden in Performance mode.
 - **Track change animation:** The artwork flips like a card while the title and artist glide in.
+- **Smooth transitions:** Changing the theme crossfades to the new one, and the TintedGlass and Liquid backgrounds fade from one track to the next.
 - Long titles scroll to the end, pause for three seconds, then scroll back.
 - Scroll over the vinyl to change volume.
 - Controls automatically hide when idle.
@@ -39,10 +40,15 @@ A Spicetify extension that replaces Spotify's Mini Player with its own always-on
     </td>
     <td align="center" valign="top" width="50%">
       <img src="docs/screenshots/player_card_4.png" alt="Liquid" width="320"><br>
-      <sub><b>Liquid:</b> Rippled album art background with animated motion</sub>
+      <sub><b>Liquid:</b> Album art background with a looping water ripple</sub>
     </td>
   </tr>
 </table>
+
+### Liquid settings
+
+- **Background ripple:** Sets how strongly the artwork is warped. Recommended: **5 to 15**. 0 shows the picture clean.
+- **Animated background:** The ripple flows in a continuous loop, faster for faster songs. The speed follows the song's BPM when Spotify provides it, and stays at a medium pace otherwise.
 
 ## Live synced lyrics
 
@@ -97,10 +103,6 @@ Spicy Lyrics needs your own publishable key (`sl_pk_...`) from developers.spicyl
 This project is unofficial and is not affiliated with Spicy Lyrics, LRCLIB or Spotify.
 
 ## Notes
-
-The player is a Document Picture-in-Picture window (Chromium). If that is unavailable, a pop-up window is used, so allow pop-ups for Spotify.
-
-The window cannot be truly see-through.
 
 If something doesn't load, open Spotify's DevTools (`Ctrl+Shift+I`) and look for `[vinyl-mini-player]` messages in the console. The first line shows the version.
 
